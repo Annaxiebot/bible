@@ -36,3 +36,4 @@ are honest counts); missing meta/OG (description + og:description exist).
   capture listeners on window; keyboard-only path, cosmetic) — GPT round 2.
 
 - guide 繁/简 fold (R13 2026-12-03 warnings): move the lazy opencc t2cn loader shared/ (duplicated in apps/journal/services/chineseDictionary.ts and apps/site/newstudy/guide/guideScriptFold.ts); use ScriptFold type in guidePack's fold param; add tests for generateGuidePack passing the fold through and the identity fallback after a failed table load.
+- Ask-AI Clear race (R13 2026-12-04 warning): a Clear tapped right after an answer can delete saved history before the background saveAskExchange inserts, so one exchange returns on the next open; sequence the delete after the pending write (useAskHistory.ts).

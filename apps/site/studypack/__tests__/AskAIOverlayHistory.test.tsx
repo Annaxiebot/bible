@@ -136,12 +136,21 @@ describe('AskAIOverlay — saved history on an owned study', () => {
     await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: AH_CLEAR }));
     expect(deleteAllMock).toHaveBeenCalledTimes(1);
+    expect(deleteAllMock.mock.calls[0].slice(1)).toEqual([packOwnedBy(OWNER).id, OWNER]);
     expect(screen.queryByTestId('ask-question')).toBeNull();
     expect(screen.queryAllByTestId('ask-earlier-question')).toHaveLength(0);
     fireEvent.change(screen.getByLabelText(/Ask AI question/), { target: { value: 'After clear' } });
     fireEvent.submit(screen.getByLabelText(/Ask AI question/).closest('form')!);
     await waitFor(() => expect(streamStudyAIMock).toHaveBeenCalledTimes(2));
     expect(streamStudyAIMock.mock.calls[1][2]).toEqual([]);
+  });
+
+  it('a failed delete on Clear is the quiet problem line', async () => {
+    deleteAllMock.mockRejectedValue(new Error('删除失败 · Could not delete: offline'));
+    renderOverlay(packOwnedBy(OWNER));
+    await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: AH_CLEAR }));
+    await waitFor(() => expect(screen.getByTestId('ask-history-problem')).toHaveTextContent('Could not delete'));
   });
 
   it('a failed restore or save is one quiet line; the answer still shows', async () => {
