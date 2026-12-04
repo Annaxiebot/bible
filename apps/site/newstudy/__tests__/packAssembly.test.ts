@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
-import { assemblePack, passageLabel, stampLeader, SECTION_HEADINGS, PRIVACY_LINE } from '../packAssembly';
+import { assemblePack, passageLabel, stampLeader, SECTION_HEADINGS } from '../packAssembly';
 import { SU_QR_BODY } from '../../../../shared/signup/signupStrings';
 import { validateGenerated } from '../generatedPack';
 import { parseStudyPack, buildSlides } from '../../../../shared/studypack/packTypes';
@@ -89,9 +89,10 @@ describe('assemblePack', () => {
     expect(crossRefs.body).toHaveLength(3);
   });
 
-  it('adds the app-owned reflection privacy line and the closing lead line', () => {
+  it('reflection carries only the three check-ins (no privacy line: owner, 2026-12-04); closing keeps its lead line', () => {
     const reflection = pack.sections.find(s => s.kind === 'reflection')!;
-    expect(reflection.body![3]).toBe(PRIVACY_LINE);
+    expect(reflection.body).toHaveLength(3);
+    expect(reflection.body!.join('')).not.toMatch(/隐私规则|Privacy rule/);
     expect(reflection.body![0]).toMatch(/^周二跟进：/);
     const closing = pack.sections.find(s => s.kind === 'closing')!;
     expect(closing.body![1]).toMatch(/^「.*」 · “.*”$/);
@@ -161,7 +162,7 @@ describe('assemblePack — content language', () => {
     expect(byKind(zhPack, 'crossRefs').body![0]).toMatch(/^.+ — 约翰早已说过自己不配$/);
     expect(zhPack.sections.map(s => s.heading)).toEqual(pack.sections.map(s => s.heading));
     expect(byKind(zhPack, 'scripture').verses).toEqual(verses);
-    expect(byKind(zhPack, 'reflection').body![3]).toBe(PRIVACY_LINE);
+    expect(byKind(zhPack, 'reflection').body).toHaveLength(3);
     // The TV slides carry the same lines (no layout change needed).
     const slides = buildSlides(zhPack);
     expect(slides.find(s => s.kind === 'lifeMenu')!.rows![0].practice).toContain(JOHN3_KEYWORD_DECREASE_ZH);

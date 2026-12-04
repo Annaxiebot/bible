@@ -12,7 +12,7 @@
  */
 import { PackSection, SectionKind } from '../../../shared/studypack/packTypes';
 import { LIFE_AREAS } from '../../../shared/studypack/principles';
-import { SECTION_HEADINGS, PRIVACY_LINE, CLOSING_LEAD } from './packAssembly';
+import { SECTION_HEADINGS, CLOSING_LEAD } from './packAssembly';
 import {
   NS_ERR_TITLE_FIRST, NS_ERR_SCRIPTURE_PLACE, NS_ERR_TAIL, NS_ERR_DUPLICATE_SECTION, NS_ERR_SHARING_PLACE,
   NS_ERR_WORSHIP_PLACE,
@@ -127,8 +127,7 @@ export function insertPosition(sections: readonly PackSection[], kind: SectionKi
 
 /**
  * A new section that parseStudyPack accepts: lifeMenu starts with the seven
- * areas (practices to be written), reflection with the app-owned privacy
- * line, closing with its lead line, discussion with one empty question (the
+ * areas (practices to be written), reflection with one empty line, closing with its lead line, discussion with one empty question (the
  * editor keeps Save disabled until it is written), the rest empty.
  */
 export function defaultSection(kind: SectionKind): PackSection {
@@ -138,7 +137,7 @@ export function defaultSection(kind: SectionKind): PackSection {
     case 'picture': return { kind, heading, picture: { src: '', caption: '' } };
     case 'discussion': return { kind, heading, questions: [''] };
     case 'lifeMenu': return { kind, heading, rows: LIFE_AREAS.map(area => ({ area, practice: '' })) };
-    case 'reflection': return { kind, heading, body: [PRIVACY_LINE] };
+    case 'reflection': return { kind, heading, body: [''] };
     case 'closing': return { kind, heading, body: [CLOSING_LEAD] };
     default: return { kind, heading, body: [] };
   }
