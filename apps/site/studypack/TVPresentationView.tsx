@@ -87,7 +87,7 @@ interface TVChromeProps {
   onAskAI: () => void;
   /** The one-time full-screen / sideways hint, shown above the first-slide hint. */
   notice: string | null;
-  /** Member view (ADR-0026): no Ask AI pill. The 偏好 button shows for everyone. */
+  /** Member view (ADR-0026): no Ask AI pill. The 偏好 button shows for everyone, on the first slide only. */
   member?: boolean;
   viewPrefs: ViewPrefsState;
 }
@@ -133,7 +133,7 @@ const TVChrome: React.FC<TVChromeProps> = ({ slideCount, index, onAskAI, notice,
         {index === 0 && <p>{compact ? FIRST_SLIDE_HINT_SHORT : FIRST_SLIDE_HINT}</p>}
       </div>
     )}
-    <TVPrefsButton viewPrefs={viewPrefs} compact={compact} />
+    {index === 0 && <TVPrefsButton viewPrefs={viewPrefs} compact={compact} />}
     {!member && <div className="absolute bottom-[2.5vh] left-1/2 -translate-x-1/2 flex items-center gap-[1vw] whitespace-nowrap max-w-[70vw]">
       <button
         onClick={(e) => { e.stopPropagation(); onAskAI(); }}
