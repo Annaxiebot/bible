@@ -244,7 +244,8 @@ const TVPresentationView: React.FC<TVPresentationViewProps> = ({ packId, onExit,
           Clicks never navigate — arrow keys / swipe only. The bottom padding
           (10vh) keeps slide text clear of the counter, Ask AI pill and
           progress bar; slideFit.ts budgets text for exactly this frame. */}
-      <div ref={contentRef} className="h-full w-full px-[6vw] pt-[6vh] pb-[10vh] select-text overflow-y-auto">
+      <div ref={contentRef}
+        className={`h-full w-full select-text overflow-y-auto ${slide?.kind === 'picture' ? '' : 'px-[6vw] pt-[6vh] pb-[10vh]'}`}>
         {error && (
           <p className="text-red-400" style={{ fontSize: '4vh' }} role="alert">{error}</p>
         )}
