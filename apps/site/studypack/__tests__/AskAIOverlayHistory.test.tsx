@@ -87,8 +87,8 @@ describe('AskAIOverlay — saved history on an owned study', () => {
       { role: 'user', content: SAVED[0].question }, { role: 'assistant', content: SAVED[0].answer },
       { role: 'user', content: SAVED[1].question }, { role: 'assistant', content: SAVED[1].answer },
     ]);
-    const earlier = screen.getAllByTestId('ask-earlier-question').map(e => e.textContent);
-    expect(earlier).toEqual([expect.stringContaining('旧问题一'), expect.stringContaining('旧问题二')]);
+    // Restored turns are model history only; the panel shows just the current turn (owner, 2026-12-04).
+    expect(screen.queryAllByTestId('ask-earlier-question')).toHaveLength(0);
     expect(screen.getByTestId('ask-question')).toHaveTextContent('New question');
   });
 
