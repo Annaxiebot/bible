@@ -20,7 +20,6 @@ import { BILINGUAL_SEPARATOR } from '../../shared/studypack/principles';
 const TOTAL = DEMO_SLIDE.total;
 // The sample pack's originalLanguage section fills 3 slides (DEMO_SLIDE 10–12).
 const WITHOUT_ORIGINAL = TOTAL - 3;
-const CONTEXT_LINE_ZH = `属于登山宝训${BILINGUAL_SEPARATOR}Part of the Sermon on the Mount.`;
 const CONTEXT_LINE_EN = `Part of the Sermon on the Mount.${BILINGUAL_SEPARATOR}属于登山宝训`;
 
 test.describe('显示偏好 View preferences (TV)', () => {
@@ -33,6 +32,13 @@ test.describe('显示偏好 View preferences (TV)', () => {
     await page.reload();
     await expect(page.getByText(`1/${TOTAL}`)).toBeVisible();
     await expect(page.getByTestId('vp-hint')).toHaveCount(0);
+
+    // Presenting (past the first slide) the button itself is out of the way too.
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByText(`2/${TOTAL}`)).toBeVisible();
+    await expect(page.getByTestId('vp-open')).toHaveCount(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByTestId('vp-open')).toBeVisible();
   });
 
   test('one-time hint → hide 原文 → fewer slides, remembered after reload; clamped at the end', async ({ page }) => {
@@ -57,33 +63,20 @@ test.describe('显示偏好 View preferences (TV)', () => {
     await expect(page.getByText(`1/${WITHOUT_ORIGINAL}`)).toBeVisible();
     await expect(page.getByTestId('vp-hint')).toHaveCount(0);
 
-    // Hiding while standing past the new end clamps, never a blank slide.
+    // The button lives on the first slide only (minimalist: nothing extra while presenting),
+    // so prefs change from slide 1; restoring 原文 there brings the full deck back.
     await page.getByTestId('vp-open').click();
     await page.getByTestId('vp-kind-originalLanguage').check();
     await page.getByTestId('vp-close').click();
     await expect(page.getByTestId('tv-counter')).toContainText(`/${TOTAL}`);
-    for (let i = 0; i < TOTAL; i++) await page.keyboard.press('ArrowRight'); // to the end (clamped)
-    await expect(page.getByText(`${TOTAL}/${TOTAL}`)).toBeVisible();
-    await page.getByTestId('vp-open').click();
-    await page.getByTestId('vp-kind-reflection').uncheck();
-    await page.getByTestId('vp-kind-lifeMenu').uncheck();
-    await page.getByTestId('vp-close').click();
-    await expect(page.getByTestId('tv-counter')).not.toContainText(`/${TOTAL}`); // deck really shrank
-    const counter = await page.getByTestId('tv-counter').textContent();
-    const [shown, of] = counter!.split('/').map(Number);
-    expect(of).toBeLessThan(TOTAL);
-    expect(shown).toBe(of); // clamped to the last remaining slide
-    await page.keyboard.press('ArrowLeft'); // the stored index is clamped too: one press moves back immediately
-    await expect(page.getByText(`${of - 1}/${of}`)).toBeVisible();
   });
 
   test('英文在前 swaps bilingual body lines on the slides', async ({ page }) => {
     await openTV(page);
-    await goToSlide(page, DEMO_SLIDE.context);
-    await expect(page.getByText(CONTEXT_LINE_ZH)).toBeVisible();
     await page.getByTestId('vp-open').click();
     await page.getByTestId('vp-order-en').check();
     await page.getByTestId('vp-close').click();
+    await goToSlide(page, DEMO_SLIDE.context);
     await expect(page.getByText(CONTEXT_LINE_EN)).toBeVisible();
   });
 });
