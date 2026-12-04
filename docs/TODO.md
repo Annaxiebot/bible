@@ -34,3 +34,5 @@ are honest counts); missing meta/OG (description + og:description exist).
   still reach background controls; Space on the focused button may advance a slide first).
 - Escape with the prefs panel AND a verse tooltip both open closes both (two
   capture listeners on window; keyboard-only path, cosmetic) — GPT round 2.
+
+- guide 繁/简 fold (R13 2026-12-03 warnings): move the lazy opencc t2cn loader shared/ (duplicated in apps/journal/services/chineseDictionary.ts and apps/site/newstudy/guide/guideScriptFold.ts); use ScriptFold type in guidePack's fold param; add tests for generateGuidePack passing the fold through and the identity fallback after a failed table load.
