@@ -4,7 +4,7 @@
  * The owner's guides are Traditional; the app renders Simplified (the model
  * converts as the content contract asks). A faithfully converted line is
  * still the guide's own text, so the word-for-word and leader-answer checks
- * compare both sides folded to Simplified. opencc-js's 繁→简 table (~68 KB)
+ * compare both sides folded to Simplified. opencc-js's 繁→简 table (62 KB)
  * loads lazily, only when a guide pack is marked — the journal already ships
  * the same dependency for its 繁/简 toggle.
  */
