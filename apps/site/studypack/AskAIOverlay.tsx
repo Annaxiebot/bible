@@ -10,7 +10,6 @@
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StudyPack, Slide } from '../../../shared/studypack/packTypes';
-import { AskAIMessage } from '../../../shared/studypack/askAI';
 import {
   ASK_AI_LABEL, ASK_QUESTION_LABEL, ASK_INPUT_PLACEHOLDER, ASK_SUBMIT_LABEL, thinkingLine, BACKUP_MODEL_NOTE,
   SOURCES_LABEL, OPENBIBLE_NAME, OPENBIBLE_URL, STEP_BIBLE_NAME, STEP_BIBLE_URL,
@@ -30,18 +29,17 @@ import { askAIModel } from '../../../shared/services/aiDefaults';
 // Layout (ADR-0003 §10): the header, the latest question and the input are
 // pinned; the conversation area between them takes all remaining height.
 // The latest answer shrinks to fit it (useAnswerFit, down to the senior
-// floor); earlier turns may scroll out above. Scrolling — a thin themed bar
+// floor); only the current turn renders. Scrolling — a thin themed bar
 // — is the last resort when even the floor does not fit.
 // Questions (and the form/notices) read at the answers' long-text size: the
 // fixed 2.5vh had no phone floor and sat visibly smaller than the answers.
 const questionStyle: React.CSSProperties = { fontSize: TYPE_SCALE.answerLong, lineHeight: 1.4 };
 
-/** Messages before the latest question, the latest question, and its answer (streaming or stored). */
+/** The latest question and its answer (streaming or stored); earlier turns are history only, never shown. */
 function splitTurns(ai: AskAI) {
   const lastUser = ai.messages.map(m => m.role).lastIndexOf('user');
   const stored = ai.messages.slice(lastUser + 1).find(m => m.role === 'assistant')?.content ?? null;
   return {
-    earlier: lastUser < 0 ? ai.messages : ai.messages.slice(0, lastUser),
     question: lastUser < 0 ? null : ai.messages[lastUser].content,
     answer: ai.streamingText ?? (lastUser < 0 ? null : stored),
     turn: lastUser,
@@ -49,29 +47,27 @@ function splitTurns(ai: AskAI) {
 }
 
 /**
- * A question in the conversation, right above its answer: all gold ("问 Q"
- * label + the question), so questions stand apart from the white answers at
- * a glance — and STICKY at the top of the scroll area, so while a long
- * answer scrolls (or streams) its own question stays in view instead of the
- * reader scrolling back up a chain of follow-ups to find it. The panel's
- * surface background keeps the scrolled answer from showing through.
+ * The current question, right above its answer: all gold ("问 Q" label + the
+ * question), apart from the white answer at a glance — and STICKY at the top
+ * of the scroll area, so while a long answer scrolls (or streams) its
+ * question stays in view. The panel's surface background keeps the scrolled
+ * answer from showing through. Only the CURRENT turn renders (owner,
+ * 2026-12-04: earlier questions crowded the panel and overlapped the new
+ * one); the whole conversation still goes to the model as history.
  */
-const QuestionLine: React.FC<{ text: string; latest?: boolean }> = ({ text, latest = false }) => (
+const QuestionLine: React.FC<{ text: string }> = ({ text }) => (
   <p className="sticky top-0 z-10 bg-stl-surface py-[0.5vh] flex gap-[0.8vw] text-stl-gold" style={questionStyle}
-    data-testid={latest ? 'ask-question' : 'ask-earlier-question'}>
+    data-testid="ask-question">
     <span className="shrink-0 font-semibold">{ASK_QUESTION_LABEL}</span>
     <span>{text}</span>
   </p>
 );
 
-const Message: React.FC<{ m: AskAIMessage; pack: StudyPack }> = ({ m, pack }) =>
-  m.role === 'user' ? <QuestionLine text={m.content} /> : <AskAnswer text={m.content} pack={pack} />;
-
 const Conversation: React.FC<{ ai: AskAI; pack: StudyPack; history: AskHistory }> = ({ ai, pack, history }) => {
   const areaRef = useRef<HTMLDivElement>(null);
   const latestRef = useRef<HTMLDivElement>(null);
   const [setupOpen, setSetupOpen] = useState(false);
-  const { earlier, question, answer, turn } = splitTurns(ai);
+  const { question, answer, turn } = splitTurns(ai);
   const streaming = ai.streamingText !== null;
   // The latest turn (its question + answer) in view — after each fit too, since the block also changes
   // height without a new token (lazy markdown, shrink, fonts). While a too-tall answer STREAMS, keep its
@@ -97,9 +93,8 @@ const Conversation: React.FC<{ ai: AskAI; pack: StudyPack; history: AskHistory }
           <QuickAISetupForm onCancel={setupOpen ? () => setSetupOpen(false) : undefined} />
         </div>
       )}
-      {earlier.map((m, i) => <Message key={i} m={m} pack={pack} />)}
       <div ref={latestRef} data-testid="ask-latest" className="space-y-[1.5vh]">
-        {question !== null && <QuestionLine text={question} latest />}
+        {question !== null && <QuestionLine text={question} />}
         {answer !== null && (
           <div data-testid={streaming ? 'streaming-answer' : undefined}>
             <AskAnswer text={answer} pack={pack} fit complete={!streaming} />
