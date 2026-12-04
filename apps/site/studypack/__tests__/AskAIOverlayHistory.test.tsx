@@ -88,7 +88,10 @@ describe('AskAIOverlay — saved history on an owned study', () => {
       { role: 'user', content: SAVED[1].question }, { role: 'assistant', content: SAVED[1].answer },
     ]);
     // Restored turns are model history only; the panel shows just the current turn (owner, 2026-12-04).
-    expect(screen.queryAllByTestId('ask-earlier-question')).toHaveLength(0);
+    expect(screen.queryByText(/旧问题一/)).toBeNull();
+    expect(screen.queryByText(/旧问题二/)).toBeNull();
+    expect(screen.queryByText(/Old answer one/)).toBeNull();
+    expect(screen.getAllByTestId('ask-question')).toHaveLength(1);
     expect(screen.getByTestId('ask-question')).toHaveTextContent('New question');
   });
 
@@ -138,7 +141,6 @@ describe('AskAIOverlay — saved history on an owned study', () => {
     expect(deleteAllMock).toHaveBeenCalledTimes(1);
     expect(deleteAllMock.mock.calls[0].slice(1)).toEqual([packOwnedBy(OWNER).id, OWNER]);
     expect(screen.queryByTestId('ask-question')).toBeNull();
-    expect(screen.queryAllByTestId('ask-earlier-question')).toHaveLength(0);
     fireEvent.change(screen.getByLabelText(/Ask AI question/), { target: { value: 'After clear' } });
     fireEvent.submit(screen.getByLabelText(/Ask AI question/).closest('form')!);
     await waitFor(() => expect(streamStudyAIMock).toHaveBeenCalledTimes(2));

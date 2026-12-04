@@ -26,11 +26,13 @@ import { TYPE_SCALE, AI_CAVEAT_SHORT } from '../../../shared/studypack/principle
 import { QuickAISetupForm } from '../../../shared/setup/QuickAISetup';
 import { askAIModel } from '../../../shared/services/aiDefaults';
 
-// Layout (ADR-0003 §10): the header, the latest question and the input are
-// pinned; the conversation area between them takes all remaining height.
-// The latest answer shrinks to fit it (useAnswerFit, down to the senior
-// floor); only the current turn renders. Scrolling — a thin themed bar
-// — is the last resort when even the floor does not fit.
+// Layout (ADR-0003 §10): the header, the current question and the input are
+// pinned; the conversation area between them takes all remaining height, and
+// only the current turn renders (earlier turns are model history only).
+// The answer shrinks to fit it (useAnswerFit, down to the senior floor);
+// the question keeps sticky top-0 so a long scrolling answer never pushes it
+// out. Scrolling — a thin themed bar — is the last resort when even the
+// floor does not fit.
 // Questions (and the form/notices) read at the answers' long-text size: the
 // fixed 2.5vh had no phone floor and sat visibly smaller than the answers.
 const questionStyle: React.CSSProperties = { fontSize: TYPE_SCALE.answerLong, lineHeight: 1.4 };
