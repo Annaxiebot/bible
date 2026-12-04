@@ -69,6 +69,7 @@ function renderOverlay(pack: StudyPack, initialQuestion: string | null = 'New qu
 await preloadMarkdown();
 
 beforeEach(() => {
+  deleteAllMock.mockReset().mockResolvedValue(undefined);
   streamStudyAIMock.mockReset().mockImplementation(async (_p, _s, _h, _q, onText: (t: string) => void) => {
     onText('Fresh answer (v.25).');
     return { text: 'Fresh answer (v.25).', model: ASK_AI_MODEL };
@@ -91,6 +92,7 @@ describe('AskAIOverlay — saved history on an owned study', () => {
     expect(screen.queryByText(/旧问题一/)).toBeNull();
     expect(screen.queryByText(/旧问题二/)).toBeNull();
     expect(screen.queryByText(/Old answer one/)).toBeNull();
+    expect(screen.queryByText(/Old answer two/)).toBeNull();
     expect(screen.getAllByTestId('ask-question')).toHaveLength(1);
     expect(screen.getByTestId('ask-question')).toHaveTextContent('New question');
   });
