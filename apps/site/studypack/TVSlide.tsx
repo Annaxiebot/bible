@@ -251,22 +251,22 @@ const WorshipSlide: React.FC<SlideProps> = ({ slide }) => {
 };
 
 /**
- * Picture slide (ADR-0027): the leader's illustration, centered and contained
- * (never cropped on the TV), its optional caption under it. packSlides skips
- * blank-src sections, so src is always set here.
+ * Picture slide (ADR-0027): the leader's illustration FULL SCREEN, contained
+ * (never cropped on the TV) with no heading (owner, 2026-12-04); the slide
+ * frame drops its padding for this kind (TVPresentationView). The optional
+ * caption overlays the bottom, clear of the counter and progress bar.
+ * packSlides skips blank-src sections, so src is always set here.
  */
 const PictureSlide: React.FC<SlideProps> = ({ slide }) => {
   const t = useSlideTypography();
   return (
-    <div className="h-full flex flex-col">
-      <Heading text={slide.heading} />
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[2vh]">
-        <img src={slide.picture?.src} alt={slide.picture?.caption || slide.heading}
-          className="max-h-[78vh] max-w-full object-contain rounded-lg" data-testid="tv-picture" />
-        {slide.picture?.caption?.trim() && (
-          <p className="text-stl-text text-center" style={t.body} data-testid="tv-picture-caption">{slide.picture.caption}</p>
-        )}
-      </div>
+    <div className="relative h-full w-full">
+      <img src={slide.picture?.src} alt={slide.picture?.caption || slide.heading}
+        className="h-full w-full object-contain" data-testid="tv-picture" />
+      {slide.picture?.caption?.trim() && (
+        <p className="absolute inset-x-0 bottom-[11vh] text-stl-text text-center bg-stl-bg/70 py-[0.5vh]"
+          style={t.body} data-testid="tv-picture-caption">{slide.picture.caption}</p>
+      )}
     </div>
   );
 };
