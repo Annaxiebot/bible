@@ -4,7 +4,7 @@
  * Control: with the switch off (or no related verses) the body and the
  * final messages from BOTH builders (finalAIBody, the eval scripts' copy;
  * the proxy's validateRequest) are byte-identical to the request before
- * ADR-0015 — pinned by SHA-256 hashes captured from master 6bf11399.
+ * ADR-0015 — pinned by SHA-256 hashes re-captured 2026-12-03 (follow-up rule added to the ask contract).
  * Treatment: the block sits in the user message and the system message
  * gains exactly one sentence, the same from both builders. The TV sends to
  * the proxy only (signed in: AI needs sign-in, ADR-0007 2026-10-23).
@@ -48,13 +48,13 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const GOLDEN: Record<number, [string, string, string]> = {
   0: [
     'f539bc0523fcb37e0ca2e0870014b7687e2f8827bf7252d468900edafe9f3398',
-    'a9bb73d0e3fb4ff9bb103e0aab9255a12b6ac9fc9e0aa96a7367f49c5d1cf45b',
-    '38c288e3b14340357ac71fd72fef669db3ab76a5017103b2d039f9cb555371af',
+    'c0e94069c60629c2889e3c3ec2b2b0a35062c8443af64670a4fcc66b3dd24640',
+    'a6681f218844279964fd4fb38600deb872adbd2a80abadedac75c0f30b0c6298',
   ],
   1: [
     'cbe30bcf698d434f0ec5e4f2e313335777be7a18414de7ea0865cc706968bc5b',
-    '0c752c9f4368004b754568243868db38d7997862f81294532a177c9394a462c7',
-    '1cb3143bd236bbd9e0beb8f2eae476bde6f5b8beda703c8cb4ce790309ae7134',
+    '17aa2baa9ed15e454fa008a4325030b401c3e6b50c55d2ef91f92afb01982e8c',
+    '6594c9034135f49d475cc3348073fa6ee2d258ce1883fe0b05dad76021ed7412',
   ],
 };
 

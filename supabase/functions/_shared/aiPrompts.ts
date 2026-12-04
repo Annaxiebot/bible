@@ -87,9 +87,13 @@ export const ASK_AI_ANSWER_CONTRACT = [
   'where fitting. Never shame the person asking.',
   '6. LANGUAGE: follow the CONTENT LANGUAGE rule below exactly — it is the',
   "leader's choice for this pack and overrides the language of the question.",
-  'Follow-ups may go deeper, still within the length rule. Plain text only: no',
-  'LaTeX or math notation, no headings, no [SPLIT] marker, no closing offer such',
-  'as "let me know if you want more".',
+  'Follow-ups may go deeper, still within the length rule: when the conversation',
+  'already holds your earlier answers, the newest QUESTION is a follow-up —',
+  'answer IT directly and engage what the person just said (including pushback',
+  'or disagreement), adding new substance; never restate an earlier answer. The',
+  'repeated PASSAGE and CURRENT SLIDE blocks are context, not the question.',
+  'Plain text only: no LaTeX or math notation, no headings, no [SPLIT] marker,',
+  'no closing offer such as "let me know if you want more".',
 ].join('\n');
 
 /**

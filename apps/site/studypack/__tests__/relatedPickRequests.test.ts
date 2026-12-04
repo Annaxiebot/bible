@@ -3,7 +3,7 @@
  *
  * Off (the shipped default): one request per question, byte-identical to
  * the ADR-0015 request — pinned by SHA-256 hashes of the own-key POST body
- * captured from master 118d5ad0 with the real committed xref + Bible files.
+ * re-captured 2026-12-03 (follow-up rule added to the ask contract) with the real committed xref + Bible files.
  * On (mocked): a 'pick' call first, then the answer call whose RELATED
  * VERSES follow the pick; a failed pick still answers with the vote top 6.
  * Parity: the pick's final messages are the same on the own-key and proxy paths.
@@ -44,8 +44,8 @@ const getItemMock = window.localStorage.getItem as ReturnType<typeof vi.fn>;
 
 /** Final-body hashes (what the proxy forwards; once the own-key POST body) from master 118d5ad0 (ADR-0015 on), slide 0, no history. */
 const GOLDEN: Array<[string, string]> = [
-  ['第27节是什么意思？', 'f4a5e2d6dfee6846efa3c08f459500ab445edcaeb0e7ce4d4292311615c22c2e'],
-  ['What does the whole Bible say about worry?', '2890cc16fa5fc26bdfb29c24dd43f0c04352704659704c3038f74cb83e887ed4'],
+  ['第27节是什么意思？', '624c38e0712acb1a4b7145bf87c2ab279bda10bff68960656c710618447c5daa'],
+  ['What does the whole Bible say about worry?', '5659e9e4577afd97d482de657cc250282d93e4865b3737cdd784881f9a34d8ea'],
 ];
 
 function sse(text: string): Response {

@@ -2,7 +2,7 @@
  * originalWordsRequests.test.ts — what the TV sends with ADR-0018 off and on (R14)
  *
  * Off (the shipped default): every request is byte-identical to today's —
- * pinned by SHA-256 hashes captured from master 68fd93d0 with the real
+ * pinned by SHA-256 hashes re-captured 2026-12-03 (follow-up rule added to the ask contract) with the real
  * committed xref + Bible files: the forwarded final body (finalOfSent; once the
  * own-key POST body), and the proxy's final
  * messages (validateRequest) for the same data body.
@@ -46,12 +46,12 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const getItemMock = window.localStorage.getItem as ReturnType<typeof vi.fn>;
 
 const WORD_QUESTION = questionForSelection('忧虑', 34);
-/** [question, final body hash (once the own-key POST body), proxy final-messages hash] from master 68fd93d0 (slide 0, no history). */
+/** [question, final body hash (once the own-key POST body), proxy final-messages hash] re-captured 2026-12-03 (slide 0, no history). */
 const GOLDEN: Array<[string, string, string]> = [
-  [WORD_QUESTION, '4082d9c11cadd5bb4ec4645bb7547cb6178c24e15ea656eb69aef826b8945df9', '64f9a5ab48d722fcfa2116c5057483cd4d369d39ac228d70fbb9c05590e2c0bb'],
-  [questionForSelection('明天'), '1435f3801d85e2d3a05d9899fccf1554f23b3cc45a5d3ff9c7adc0200451081a', '032ddd7ee2bedd9872c1d5c3fa994c96ff438ea051b5d3fd4506310763642666'],
-  ['第27节是什么意思？', 'f4a5e2d6dfee6846efa3c08f459500ab445edcaeb0e7ce4d4292311615c22c2e', 'da128af8cdb4406afbd8f8ae510d089bc4ccc0f899284b485a7db44ad2708592'],
-  ['What does the whole Bible say about worry?', '2890cc16fa5fc26bdfb29c24dd43f0c04352704659704c3038f74cb83e887ed4', 'feb3ec3962d08011013c011a7a497ed37d8e2a428f9a1077718856aa60bb43cc'],
+  [WORD_QUESTION, 'aa61e1f3e01c220b8f87881537c27676aba660fdd98e8b8ba138902b05731b3c', 'bf4a58bff9fc6e36e92626202d0d509711fc85c189469cb92e6ec14cbe931d95'],
+  [questionForSelection('明天'), '0f94daff5a5a931d8030e1d49e972a4063460f40b6dec369628187a507cde9b1', 'afaf66dd5ffd6a304ae6e025a2ff43eea591699304d73e295e24fb1c2321bbcd'],
+  ['第27节是什么意思？', '624c38e0712acb1a4b7145bf87c2ab279bda10bff68960656c710618447c5daa', '59502cad15aea9610d22a90cba5b8143e2e8bae04c2adc305911bd83da6fea24'],
+  ['What does the whole Bible say about worry?', '5659e9e4577afd97d482de657cc250282d93e4865b3737cdd784881f9a34d8ea', 'c281a4fc1fed199d4e91539c889bbe8653dff956f331817834632fd632d0ce5d'],
 ];
 
 function sse(): Response {
