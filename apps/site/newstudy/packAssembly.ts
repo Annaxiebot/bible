@@ -54,10 +54,6 @@ export const SECTION_HEADINGS = {
 } as const;
 
 export const GROUP_LINE = bilingual('周五小组', 'Friday Small Group');
-export const PRIVACY_LINE = bilingualLine(
-  '隐私规则：反思默认私密；分享由本人选择',
-  'Privacy rule: reflections are private by default; sharing is opt-in'
-);
 export const CLOSING_LEAD = bilingualLine('下周五我们这样开场：', 'Next Friday opens with:');
 export const REFLECTION_PREFIX = {
   tue: { zh: '周二跟进：', en: 'Tuesday check-in: ' },
@@ -113,7 +109,6 @@ function reflectionLines(mode: ContentLanguage, gen: GeneratedContent): string[]
     labelled(REFLECTION_PREFIX.tue, r.tue, mode),
     labelled(REFLECTION_PREFIX.thu, r.thu, mode),
     labelled(REFLECTION_PREFIX.weekend, r.weekend, mode),
-    PRIVACY_LINE,
   ];
 }
 
