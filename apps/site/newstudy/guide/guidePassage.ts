@@ -42,8 +42,25 @@ interface Candidate { range: VerseRange; score: number }
 /** One string per range ("MRK 1:1-15"), for comparing ranges. */
 export const rangeKey = (r: VerseRange): string => `${r.bookId} ${r.chapter}:${r.verseFrom}-${r.verseTo}`;
 
-/** "4 章 27-42 節" / "4章27至42节" / "第4章第27节" — chapter and verses with the book named elsewhere. */
-const CHAPTER_VERSE_FORM = /第?\s*(\d+)\s*章\s*第?\s*(\d+)(?:\s*[-–—至到]\s*(\d+))?\s*[節节]/g;
+/** Chinese-numeral chapter digits, as guides write them ("第六章 41-59 節"). */
+const CN_DIGITS: Record<string, number> = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+
+/** "六"→6, "十五"→15, "一百零八"→108 — chapter numbers up to 诗篇's 150; anything else → NaN. */
+export function chineseNumeralValue(text: string): number {
+  if (/^\d+$/.test(text)) return Number(text);
+  const m = /^(?:([一二两兩])?百)?(?:([一二三四五六七八九])?十)?([零〇])?([一二三四五六七八九])?$/.exec(text);
+  if (!m || (!m[1] && !text.includes('百') && !m[2] && !text.includes('十') && !m[4])) return NaN;
+  const hundreds = text.includes('百') ? (m[1] ? CN_DIGITS[m[1]] : 1) * 100 : 0;
+  const tens = text.includes('十') ? (m[2] ? CN_DIGITS[m[2]] : 1) * 10 : 0;
+  return hundreds + tens + (m[4] ? CN_DIGITS[m[4]] : 0);
+}
+
+/**
+ * "4 章 27-42 節" / "4章27至42节" / "第六章 41-59 節" — chapter and verses with
+ * the book named elsewhere. The chapter may be a Chinese numeral; the verses
+ * in real guides are ASCII (full-width ones are normalised before this runs).
+ */
+const CHAPTER_VERSE_FORM = /第?\s*(\d+|[一二三四五六七八九十百零〇两兩]+)\s*章\s*第?\s*(\d+)(?:\s*[-–—至到]\s*(\d+))?\s*[節节]/g;
 
 interface FoundRef { index: number; bookId: string | null; chapter: number | null; verses: number[] }
 
@@ -59,7 +76,8 @@ function chapterVerseRefs(text: string): FoundRef[] {
     const before = books.filter(b => b.index < index).at(-1);
     const from = Number(m[2]);
     const to = m[3] ? Number(m[3]) : from;
-    return { index, bookId: before?.bookId ?? mostNamed, chapter: Number(m[1]), verses: to >= from ? [from, to] : [from] };
+    const chapter = chineseNumeralValue(m[1]);
+    return { index, bookId: before?.bookId ?? mostNamed, chapter: Number.isNaN(chapter) ? null : chapter, verses: to >= from ? [from, to] : [from] };
   });
 }
 
