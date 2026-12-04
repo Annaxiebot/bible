@@ -11,7 +11,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StudyPack, Slide } from '../../../shared/studypack/packTypes';
 import {
-  ASK_AI_LABEL, ASK_QUESTION_LABEL, ASK_INPUT_PLACEHOLDER, ASK_SUBMIT_LABEL, thinkingLine, BACKUP_MODEL_NOTE,
+  ASK_AI_LABEL, ASK_QUESTION_LABEL, ASK_INPUT_PLACEHOLDER, ASK_SUBMIT_LABEL, thinkingLine,
   SOURCES_LABEL, OPENBIBLE_NAME, OPENBIBLE_URL, STEP_BIBLE_NAME, STEP_BIBLE_URL,
 } from '../../../shared/studypack/tvHints';
 import { RELATED_VERSES_ENABLED } from './relatedVerses';
@@ -203,10 +203,7 @@ const AskAIOverlay: React.FC<AskAIOverlayProps> = ({ pack, slide, initialQuestio
         data-answer-state={ai.loading ? 'answering' : 'idle'}>
         <div className="flex items-center gap-[1vw] mb-[1vh] shrink-0">
           <h2 className="text-stl-gold font-bold mr-auto" style={{ fontSize: '3.5vh' }}>{ASK_AI_LABEL}</h2>
-          {/* Owner: the model id means nothing in a meeting; say only when a backup model answered. */}
-          {!ai.loading && ai.model && ai.model !== askAIModel() && ai.messages.some(m => m.role === 'assistant') && (
-            <p className="text-stl-text-3 truncate" style={questionStyle} data-testid="ask-backup-model">{BACKUP_MODEL_NOTE}</p>
-          )}
+          {/* Owner, 2026-12-04: no model talk during a meeting — not even the backup note; the model is still saved with each answer. */}
           <AskClearButton ai={ai} history={history} style={questionStyle} />
           <button
             onClick={close}

@@ -7,7 +7,7 @@ import { TEST_PACK_PATH } from '../../../../shared/studypack/__tests__/fixtures'
 import { parseStudyPack, buildSlides, StudyPack, Slide } from '../../../../shared/studypack/packTypes';
 import { SETUP_TITLE, SETUP_OPEN_BUTTON, SETUP_CANCEL, SETUP_SIGN_IN_TO_USE_AI } from '../../../../shared/setup/setupStrings';
 import { ASK_AI_MODEL } from '../../../../shared/services/aiDefaults';
-import { AI_CREDITS_MESSAGE, AI_EMPTY, TV_RETRY, thinkingLine, modelLine, BACKUP_MODEL_NOTE } from '../../../../shared/studypack/tvHints';
+import { AI_CREDITS_MESSAGE, AI_EMPTY, TV_RETRY, thinkingLine, modelLine } from '../../../../shared/studypack/tvHints';
 import { AskAIError, emptyError, timeoutError } from '../../../../shared/studypack/askAIErrors';
 
 // Mirror of askAIFallback.ts streamStudyAI:
@@ -136,8 +136,8 @@ describe('AskAIOverlay (streaming)', () => {
     expect(screen.getByTestId('ask-ai-caveat')).toHaveTextContent('AI 回答可能有误');
     expect(screen.getByTestId('verse-ref')).toHaveTextContent('v.25');
     expect(screen.getByLabelText(/Ask AI question/)).toBeEnabled();
-    // A model other than the main one answered → the quiet backup note (the model id itself is never shown)
-    expect(screen.getByTestId('ask-backup-model')).toHaveTextContent(BACKUP_MODEL_NOTE);
+    // No model talk in a meeting (owner, 2026-12-04): no backup note, no model id.
+    expect(screen.queryByText(/备用模型作答/)).toBeNull();
     expect(screen.getByTestId('ask-panel').textContent).not.toContain('served/model');
   });
 
