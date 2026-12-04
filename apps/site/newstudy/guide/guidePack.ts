@@ -42,13 +42,21 @@ function checkSection(items: Bilingual[], listed: boolean, isVerbatim: (line: st
   return { origin: 'guide', notVerbatim };
 }
 
-/** The pack with every model-filled section's origin and each guide section's non-verbatim lines. */
+/**
+ * The pack with every model-filled section's origin and each guide section's
+ * non-verbatim lines. `fold` (guideScriptFold) folds 繁/简 on both sides, so a
+ * Traditional guide's line rendered in Simplified still counts as its own.
+ */
 export function markGuidePack(
   pack: StudyPack, gen: GeneratedContent, raw: Record<string, unknown>, guideText: string, mode: ContentLanguage,
+  fold: (text: string) => string = text => text,
 ): StudyPack {
   const listed = guideKindsOf(raw);
-  const isVerbatim = guideMatcher(guideText);
-  const isAnswer = answerMatcher(guideText);
+  const folded = fold(guideText);
+  const matchVerbatim = guideMatcher(folded);
+  const isVerbatim = (line: string) => matchVerbatim(fold(line));
+  const matchAnswer = answerMatcher(folded);
+  const isAnswer = (line: string) => matchAnswer(fold(line));
   const sections = pack.sections.map((section): PackSection => {
     if (!MODEL_FILLED_KINDS.has(section.kind)) return section;
     const answers = shownLines(section).filter(line => lineLooksLikeAnswer(line, isAnswer));

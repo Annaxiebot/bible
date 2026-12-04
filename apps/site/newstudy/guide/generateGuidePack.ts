@@ -23,6 +23,7 @@ import { NS_STEP_VERSES, NS_STEP_AI, NS_STEP_VALIDATE, NS_ERR_OUTPUT_LIMIT } fro
 import { buildGuideRequestBody } from './guidePrompt';
 import { markGuidePack } from './guidePack';
 import { readAIPassage, type AIPassage } from './guideAIPassage';
+import { loadScriptFold } from './guideScriptFold';
 import { GD_ERR_NO_PASSAGE } from './guideStrings';
 import type { LoadedGuide } from './loadGuide';
 
@@ -73,6 +74,6 @@ export async function generateGuidePack(req: StudyRequest, onProgress: ProgressR
   const used = known ?? read;
   if (!used) throw new GuidePassageNotFound();
   const pack = assemblePack({ ...req, ...used.range }, used.verses, content);
-  const marked = markGuidePack(pack, content, raw, guide.text, req.contentLanguage);
+  const marked = markGuidePack(pack, content, raw, guide.text, req.contentLanguage, await loadScriptFold());
   return read ? parseStudyPack({ ...marked, guidePassage: read.range }) : marked;
 }

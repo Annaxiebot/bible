@@ -4,9 +4,10 @@
  * Pure. Both sides are normalised: Unicode NFKC (full-width → half-width,
  * Kangxi radicals → ideographs), lower case, every whitespace, punctuation,
  * symbol and format character removed. So line breaks, item numbers, 「」 vs
- * “” and ， vs , do not count — any changed, added or dropped word does,
- * and so does 繁/简 conversion (the guide is quoted as written). A line
- * passes when it is a substring of the guide.
+ * “” and ， vs , do not count — any changed, added or dropped word does.
+ * 繁/简 is the caller's concern: markGuidePack folds both sides to
+ * Simplified (guideScriptFold) before matching. A line passes when it is a
+ * substring of the guide.
  */
 
 /** Item numbering a line may carry ("1." "(2)" "三、" "Q4:") — the contract lets the model drop it, so it is not compared. */
