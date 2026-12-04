@@ -24,7 +24,6 @@ import AskAnswer from './AskAnswer';
 import { useAnswerFit } from './useAnswerFit';
 import { TYPE_SCALE, AI_CAVEAT_SHORT } from '../../../shared/studypack/principles';
 import { QuickAISetupForm } from '../../../shared/setup/QuickAISetup';
-import { askAIModel } from '../../../shared/services/aiDefaults';
 
 // Layout (ADR-0003 §10): the header, the current question and the input are
 // pinned; the conversation area between them takes all remaining height, and

@@ -68,7 +68,7 @@ describe('AskAIOverlay (streaming)', () => {
     fireEvent.change(screen.getByLabelText(/Ask AI question/), { target: { value: 'Why birds?' } });
     fireEvent.click(screen.getByRole('button', { name: /提问 Ask/ }));
     await waitFor(() => expect(screen.getByTestId('ask-answer')).toHaveTextContent('Answer (v.25).'));
-    expect(screen.queryByTestId('ask-backup-model')).toBeNull();
+    expect(screen.queryByText(/备用模型作答|answered by a backup model/)).toBeNull();
     expect(screen.getByTestId('ask-panel').textContent).not.toContain(ASK_AI_MODEL);
   });
 
@@ -138,6 +138,7 @@ describe('AskAIOverlay (streaming)', () => {
     expect(screen.getByLabelText(/Ask AI question/)).toBeEnabled();
     // No model talk in a meeting (owner, 2026-12-04): no backup note, no model id.
     expect(screen.queryByText(/备用模型作答/)).toBeNull();
+    expect(screen.queryByText(/answered by a backup model/)).toBeNull();
     expect(screen.getByTestId('ask-panel').textContent).not.toContain('served/model');
   });
 

@@ -67,8 +67,6 @@ export const VERSES_CITED_HEADING = bilingualLine('引用经文', 'Verses cited'
 
 // ---- Ask-AI model + failure lines · 问AI模型与失败提示 -------------------
 
-/** Shown only when a backup model answered (the main one failed): its answers may be weaker. */
-
 /** "模型 Model: <id>" — in the thinking/timeout lines (so a stuck state is identifiable) and the setup dialog. */
 export const MODEL_LABEL = bilingual('模型', 'Model');
 export function modelLine(modelId: string): string {
