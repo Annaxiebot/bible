@@ -2,7 +2,7 @@
  * guidePassage.test.ts — which passage a guide studies · 讲义经文识别 (ADR-0019 §2)
  */
 import { describe, it, expect } from 'vitest';
-import { detectGuidePassage, normaliseRefText, TITLE_ZONE_CHARS } from '../guidePassage';
+import { chineseNumeralValue, detectGuidePassage, normaliseRefText, TITLE_ZONE_CHARS } from '../guidePassage';
 import { GUIDE_PAGES } from '../../../../../shared/newstudy/guide/__tests__/guideFixture';
 
 const MARK_1_1_15 = { bookId: 'MRK', chapter: 1, verseFrom: 1, verseTo: 15 };
@@ -62,5 +62,21 @@ describe('the 章/節 heading form, with the book named elsewhere (owner\'s real
 
   it('no full book name anywhere → the 章/節 form alone names no passage', () => {
     expect(detectGuidePassage('第十課（4 章 27-42 節）').range).toBeNull();
+  });
+
+  // The owner's 2026-12-03 guide ("第十七課…第六章 41-59 節"): the Chinese-numeral chapter
+  // was unread, so the incidental quotes (利 17:10-14, 路 22:19-20) decided the passage.
+  it('a Chinese-numeral chapter (第六章 41-59 節) beats refs quoted in answers', () => {
+    const guide = `聖荷西基督徒會堂團契查經 約翰福音查經\n第十七課 吃人子的肉，喝人子的血（第六章 41-59 節）\n${filler}\n`
+      + '吃血是被禁止的（利 17:10-14）。「這是我的身體，為你們捨的。」（路 22:19-20）';
+    expect(detectGuidePassage(guide)).toEqual({ range: { bookId: 'JHN', chapter: 6, verseFrom: 41, verseTo: 59 }, confident: true });
+  });
+
+  it('chineseNumeralValue reads 六/十五/二十一/一百零八/150; junk is NaN', () => {
+    expect(['六', '十', '十五', '二十一', '一百', '一百零八', '一百五十', '150'].map(chineseNumeralValue))
+      .toEqual([6, 10, 15, 21, 100, 108, 150, 150]);
+    expect(chineseNumeralValue('')).toBeNaN();
+    expect(chineseNumeralValue('零')).toBeNaN();
+    expect(chineseNumeralValue('十九八')).toBeNaN();
   });
 });
