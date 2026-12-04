@@ -24,9 +24,13 @@ export const TVPrefsButton: React.FC<{ viewPrefs: ViewPrefsState; compact: boole
       {VP_BUTTON}
     </button>
     {viewPrefs.hint && !compact && (
-      <span data-testid="vp-hint" role="status" className="text-stl-gold" style={{ fontSize: '1.8vh' }}>
-        {viewPrefs.hint}
-      </span>
+      <button
+        type="button" data-testid="vp-hint" role="status" aria-label={`${viewPrefs.hint} ×`}
+        onClick={(e) => { e.stopPropagation(); viewPrefs.dismissHint(); }}
+        className="text-left text-stl-gold" style={{ fontSize: '1.8vh' }}
+      >
+        {viewPrefs.hint} ✕
+      </button>
     )}
   </div>
 );

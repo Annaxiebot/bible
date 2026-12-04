@@ -26,6 +26,8 @@ export interface ViewPrefsState {
   hint: string | null;
   openPanel: () => void;
   closePanel: () => void;
+  /** One tap on the hint dismisses it for good (first-use guide rule). */
+  dismissHint: () => void;
   change: (prefs: ViewPrefs) => void;
 }
 
@@ -33,8 +35,7 @@ export function useViewPrefs(): ViewPrefsState {
   const [prefs, setPrefs] = useState(loadViewPrefs);
   const [open, setOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(() => (hintSeen() ? null : VP_HINT));
-  const openPanel = () => {
-    setOpen(true);
+  const dismissHint = () => {
     setHint(null);
     try {
       window.localStorage.setItem(STORAGE_KEYS.TV_PREFS_HINT_SEEN, '1');
@@ -42,9 +43,13 @@ export function useViewPrefs(): ViewPrefsState {
       // Storage blocked: the hint returns next visit, which is harmless.
     }
   };
+  const openPanel = () => {
+    setOpen(true);
+    dismissHint();
+  };
   const change = (next: ViewPrefs) => {
     setPrefs(next);
     saveViewPrefs(next);
   };
-  return { prefs, open, hint, openPanel, closePanel: () => setOpen(false), change };
+  return { prefs, open, hint, openPanel, closePanel: () => setOpen(false), dismissHint, change };
 }
