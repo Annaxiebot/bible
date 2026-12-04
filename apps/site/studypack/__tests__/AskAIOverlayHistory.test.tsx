@@ -5,8 +5,8 @@
  * are mocked; the answer stream is streamStudyAI. Owned study: saved
  * exchanges come back oldest first before an auto-sent question, and go
  * with it as history; each completed answer is saved; at the limit the
- * notice offers Replace oldest / Don't save; Clear empties the view without
- * deleting; failures are a quiet line. Not owned (another leader's pack,
+ * notice offers Replace oldest / Don't save; Clear empties the view AND
+ * deletes the saved exchanges; failures are a quiet line. Not owned (another leader's pack,
  * signed out, the demo pack): nothing loads, nothing saves, no Clear.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -40,10 +40,12 @@ vi.mock('../../../../shared/signup/signupClient', () => ({ getSignupClient: () =
 
 const listMock = vi.fn();
 const saveMock = vi.fn();
+const deleteAllMock = vi.fn();
 vi.mock('../askHistory', async importOriginal => ({
   ...(await importOriginal<typeof import('../askHistory')>()),
   listAskHistory: (...args: unknown[]) => listMock(...args),
   saveAskExchange: (...args: unknown[]) => saveMock(...args),
+  deleteAllAskHistory: (...args: unknown[]) => deleteAllMock(...args),
 }));
 
 import AskAIOverlay from '../AskAIOverlay';
@@ -128,10 +130,12 @@ describe('AskAIOverlay — saved history on an owned study', () => {
     expect(screen.getByTestId('ask-question')).toHaveTextContent('New question');
   });
 
-  it('Clear empties the view (nothing deleted); the next question goes without the old history', async () => {
+  it('Clear empties the view and deletes the saved exchanges; the next question goes without the old history', async () => {
+    deleteAllMock.mockResolvedValue(undefined);
     renderOverlay(packOwnedBy(OWNER));
     await waitFor(() => expect(saveMock).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: AH_CLEAR }));
+    expect(deleteAllMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('ask-question')).toBeNull();
     expect(screen.queryAllByTestId('ask-earlier-question')).toHaveLength(0);
     fireEvent.change(screen.getByLabelText(/Ask AI question/), { target: { value: 'After clear' } });

@@ -15,7 +15,7 @@ import type { StudyPack } from '../../../shared/studypack/packTypes';
 import type { AskAIMessage } from '../../../shared/studypack/askAI';
 import { getSignupClient } from '../../../shared/signup/signupClient';
 import { useLeaderSession } from '../../../shared/leader/useLeaderSession';
-import { AskExchange, listAskHistory, saveAskExchange, exchangesToMessages } from './askHistory';
+import { AskExchange, listAskHistory, saveAskExchange, deleteAllAskHistory, exchangesToMessages } from './askHistory';
 
 export interface AskHistory {
   owned: boolean;
@@ -30,6 +30,8 @@ export interface AskHistory {
   save: (ex: AskExchange) => void;
   replaceOldest: () => void;
   dontSave: () => void;
+  /** 清空 · Clear: delete the study's saved exchanges too, so they do not return on the next open. */
+  clearSaved: () => void;
 }
 
 const describe = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -75,8 +77,17 @@ export function useAskHistory(pack: StudyPack): AskHistory {
     setPending(null);
   }, [pending, write]);
   const dontSave = useCallback(() => setPending(null), []);
+  const clearSaved = useCallback(() => {
+    setPending(null);
+    const client = getSignupClient();
+    const uid = session.uid;
+    if (!owned || !client || !uid) return;
+    deleteAllAskHistory(client, pack.id, uid)
+      .then(() => setProblem(null))
+      .catch((err: unknown) => setProblem(describe(err)));
+  }, [owned, pack.id, session.uid]);
 
   // A demo pack never waits; a leader pack waits for the session, then (when owned) for the restore.
   const ready = !pack.leaderId || (!session.loading && (!owned || loaded));
-  return { owned, ready, restored, pending, problem, save, replaceOldest, dontSave };
+  return { owned, ready, restored, pending, problem, save, replaceOldest, dontSave, clearSaved };
 }

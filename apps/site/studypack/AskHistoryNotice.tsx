@@ -8,7 +8,8 @@
  *   - any save/restore failure, one muted line (R5: never silent, never
  *     in the way of the answer).
  * AskClearButton is the panel header's quiet "清空 · Clear": it empties the
- * view (and drops a pending notice) without deleting anything saved.
+ * view, drops a pending notice, and deletes the study's saved exchanges, so
+ * a cleared conversation does not return on the next open.
  * Sized like the panel's other lines (viewport-scaled type).
  */
 import React from 'react';
@@ -33,10 +34,10 @@ export const AskHistoryNotice: React.FC<{ history: AskHistory; style: React.CSSP
   </>
 );
 
-/** Only on an owned study, with something to clear, and never mid-answer. */
+/** Only on an owned study, with something to clear, and never mid-answer. Clears the saved exchanges too (owner, 2026-12-03: cleared questions must not return on the next open). */
 export const AskClearButton: React.FC<{ ai: AskAI; history: AskHistory; style: React.CSSProperties }> = ({ ai, history, style }) => {
   if (!history.owned || ai.messages.length === 0 || ai.loading) return null;
-  const clear = () => { history.dontSave(); ai.clear(); };
+  const clear = () => { history.clearSaved(); ai.clear(); };
   return (
     <button type="button" onClick={clear} className="text-stl-text-3 hover:text-stl-text px-3 py-1" style={style} data-testid="ask-clear">
       {AH_CLEAR}
