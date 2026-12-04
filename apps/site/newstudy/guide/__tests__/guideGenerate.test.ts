@@ -21,6 +21,7 @@ import { signInSeam, signOutSeam } from '../../../../../tests/utils/hostedSeam';
 import { PACK_FROM_GUIDE_SYSTEM_PROMPT, GUIDE_TEXT_HEADING } from '../../../../../supabase/functions/_shared/aiPrompts';
 import { stubFetch, chunked, isAICall } from '../../__tests__/packFetchStub';
 import { markGuidePack, stillNotVerbatim, guideKindsOf } from '../guidePack';
+import { loadScriptFold } from '../guideScriptFold';
 import { validateGenerated } from '../../generatedPack';
 import { assemblePack } from '../../packAssembly';
 import { GUIDE_GENERATED, GUIDE_REPLY_JSON, GUIDE_QUESTIONS, GUIDE_INTRO, GUIDE_LEADER_NOTE, TIDIED_QUESTION } from '../../../../../shared/newstudy/guide/__tests__/guideFixture';
@@ -114,6 +115,20 @@ describe('markGuidePack', () => {
       closing: bi('c', 'c'),
     };
     expect(section(mark(raw, 'bilingual'), 'discussion').notVerbatim).toEqual([`${TIDIED_QUESTION} · What did the voice say?`]);
+  });
+
+  // The owner's 2026-12-03 guide: Traditional 前言 lines rendered in Simplified were
+  // flagged "not word-for-word". The fold makes a faithful 繁→简 line the guide's own.
+  it('繁 guide + 简 line: flagged without the fold, verbatim with it (real opencc table)', async () => {
+    const TRAD_GUIDE = `${GUIDE_TEXT}\n嗎哪是影兒，耶穌是實體；嗎哪是應許，耶穌是成就。`;
+    const raw = { ...GUIDE_GENERATED, context: [{ zh: '吗哪是影儿，耶稣是实体；吗哪是应许，耶稣是成就。' }, ...GUIDE_GENERATED.context.slice(1)] };
+    const gen = validateGenerated(raw, 'zh-keywords');
+    const pack = (fold?: (t: string) => string) =>
+      markGuidePack(assemblePack({ ...GUIDE_REQUEST, contentLanguage: 'zh-keywords' }, [{ num: 1, cuv: 'c', en: 'e' }], gen), gen, raw, TRAD_GUIDE, 'zh-keywords', fold);
+    const LINE = '吗哪是影儿，耶稣是实体；吗哪是应许，耶稣是成就。';
+    expect(section(pack(), 'context').notVerbatim).toContain(LINE);
+    const fold = await loadScriptFold();
+    expect(section(pack(fold), 'context').notVerbatim).not.toContain(LINE);
   });
 
   it('stillNotVerbatim: an edited line loses its flag', () => {
