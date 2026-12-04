@@ -62,10 +62,14 @@ test.describe('Ask AI history on the TV (owned study)', () => {
     const followUp = calls()[calls().length - 1].body.messages;
     expect(followUp.slice(0, 2)).toEqual([{ role: 'user', content: '为什么不要忧虑？' }, { role: 'assistant', content: ANSWER }]);
 
-    // Clear empties the view; nothing saved is deleted.
+    // Clear empties the view AND deletes the saved exchanges (they must not return on the next open).
     await page.getByRole('button', { name: AH_CLEAR }).click();
     await expect(page.getByTestId('ask-question')).toHaveCount(0);
-    expect(server.rows()).toHaveLength(2);
+    await expect(() => expect(server.rows()).toHaveLength(0)).toPass();
+    await page.reload();
+    await expect(page.getByTestId('tv-presentation')).toBeVisible();
+    await page.keyboard.press('a');
+    await expect(page.getByTestId('ask-question')).toHaveCount(0);
   });
 
   test(`at ${ASK_HISTORY_LIMIT}: the notice under the answer → Replace oldest saves it, drops the oldest, and the next one replaces without asking`, async ({ page }) => {
