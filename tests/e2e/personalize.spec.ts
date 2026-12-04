@@ -24,9 +24,20 @@ const CONTEXT_LINE_ZH = `属于登山宝训${BILINGUAL_SEPARATOR}Part of the Ser
 const CONTEXT_LINE_EN = `Part of the Sermon on the Mount.${BILINGUAL_SEPARATOR}属于登山宝训`;
 
 test.describe('显示偏好 View preferences (TV)', () => {
+  // The owner clicked the presentation's ✕ trying to close the tip: one tap on the tip itself dismisses it for good.
+  test('one tap on the hint dismisses it, also after reload, without opening the panel', async ({ page }) => {
+    await openTV(page);
+    await page.getByTestId('vp-hint').click();
+    await expect(page.getByTestId('vp-hint')).toHaveCount(0);
+    await expect(page.getByText(`1/${TOTAL}`)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(`1/${TOTAL}`)).toBeVisible();
+    await expect(page.getByTestId('vp-hint')).toHaveCount(0);
+  });
+
   test('one-time hint → hide 原文 → fewer slides, remembered after reload; clamped at the end', async ({ page }) => {
     await openTV(page);
-    await expect(page.getByTestId('vp-hint')).toHaveText(VP_HINT);
+    await expect(page.getByTestId('vp-hint')).toContainText(VP_HINT);
 
     await page.getByTestId('vp-open').click();
     await expect(page.getByTestId('vp-hint')).toHaveCount(0);
