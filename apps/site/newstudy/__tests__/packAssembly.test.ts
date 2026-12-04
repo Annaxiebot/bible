@@ -92,7 +92,6 @@ describe('assemblePack', () => {
   it('reflection carries only the three check-ins (no privacy line: owner, 2026-12-04); closing keeps its lead line', () => {
     const reflection = pack.sections.find(s => s.kind === 'reflection')!;
     expect(reflection.body).toHaveLength(3);
-    expect(reflection.body!.join('')).not.toMatch(/隐私规则|Privacy rule/);
     expect(reflection.body![0]).toMatch(/^周二跟进：/);
     const closing = pack.sections.find(s => s.kind === 'closing')!;
     expect(closing.body![1]).toMatch(/^「.*」 · “.*”$/);

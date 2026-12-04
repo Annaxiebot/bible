@@ -127,8 +127,9 @@ export function insertPosition(sections: readonly PackSection[], kind: SectionKi
 
 /**
  * A new section that parseStudyPack accepts: lifeMenu starts with the seven
- * areas (practices to be written), reflection with one empty line, closing with its lead line, discussion with one empty question (the
- * editor keeps Save disabled until it is written), the rest empty.
+ * areas (practices to be written), closing with its lead line, discussion
+ * with one empty question (the editor keeps Save disabled until it is
+ * written), the rest empty.
  */
 export function defaultSection(kind: SectionKind): PackSection {
   const heading = SECTION_HEADINGS[kind as keyof typeof SECTION_HEADINGS];
@@ -137,7 +138,6 @@ export function defaultSection(kind: SectionKind): PackSection {
     case 'picture': return { kind, heading, picture: { src: '', caption: '' } };
     case 'discussion': return { kind, heading, questions: [''] };
     case 'lifeMenu': return { kind, heading, rows: LIFE_AREAS.map(area => ({ area, practice: '' })) };
-    case 'reflection': return { kind, heading, body: [''] };
     case 'closing': return { kind, heading, body: [CLOSING_LEAD] };
     default: return { kind, heading, body: [] };
   }
